@@ -1,18 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
 import { Loader2, CheckCircle2, Circle, Clock } from 'lucide-react';
-import { taskApi, taskKeys } from '@/entities/task/api/taskApi';
 import { CreateTaskForm } from '@/features/task-create/ui/CreateTaskForm';
+import { useFilteredTasks } from '@/features/task-filter/model/useFilteredTasks';
+import { AuthBar } from '@/features/auth-switcher/ui/AuthBar';
+import { TaskFilterBar } from '@/features/task-filter/ui/TaskFilterBar';
 
 export function TaskBoard() {
-  const {
-    data: tasks = [],
-    isLoading,
-    isError,
-    error,
-  } = useQuery({
-    queryKey: taskKeys.list(),
-    queryFn: taskApi.getTasks,
-  });
+const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6">
@@ -30,7 +23,9 @@ export function TaskBoard() {
         </span>
       </header>
 
+      <AuthBar />
       <CreateTaskForm />
+      <TaskFilterBar />
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12 text-slate-500">

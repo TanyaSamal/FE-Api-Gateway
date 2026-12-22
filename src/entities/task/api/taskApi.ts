@@ -42,4 +42,12 @@ export const taskApi = {
     });
     return unwrap(res);
   },
+
+  searchSimilarTasks: async (query: string, limit = 10): Promise<Task[]> => {
+    const params = new URLSearchParams({ query, limit: String(limit) });
+    const res = await apiRequest<Task[] | { data: Task[] }>(
+      `/tasks/search/similar?${params.toString()}`,
+    );
+    return unwrap(res);
+  },
 };

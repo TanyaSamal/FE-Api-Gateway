@@ -1,3 +1,5 @@
+import { useAuthStore } from "@/entities/session/model/useAuthStore";
+
 export class ApiHttpError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -10,22 +12,38 @@ export class ApiHttpError extends Error {
   }
 }
 
+function getAuthHeaders(): Record<string, string> {
+  const { jwtToken, userId, role, is2FAEnabled, twoFactorToken } =
+    useAuthStore.getState();
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'x-user-id': userId || 'user-1',
+    'x-user-role': role || 'user',
+  };
+
+  if (jwtToken) {
+    headers['Authorization'] = `Bearer ${jwtToken}`;
+  }
+
+  if (is2FAEnabled && twoFactorToken) {
+    headers['x-2fa-token'] = twoFactorToken;
+  }
+
+  return headers;
+}
+
 interface RequestOptions extends RequestInit {
   version?: number;
 }
 
 export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const { version, headers, ...rest } = options;
+  const authHeaders = getAuthHeaders();
 
-  const authHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'x-user-id': localStorage.getItem('x-user-id') || 'user-1',
-    'x-user-role': localStorage.getItem('x-user-role') || 'user',
-  };
-
-  const twoFaToken = localStorage.getItem('x-2fa-token');
-  if (twoFaToken) authHeaders['x-2fa-token'] = twoFaToken;
-  if (version !== undefined) authHeaders['If-Match'] = String(version);
+  if (version !== undefined) {
+    authHeaders['If-Match'] = String(version);
+  }
 
   const response = await fetch(`/api${endpoint}`, {
     ...rest,
@@ -48,18 +66,10 @@ export async function graphqlRequest<T>(
   query: string,
   variables?: Record<string, unknown>,
 ): Promise<T> {
-  const authHeaders: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'x-user-id': localStorage.getItem('x-user-id') || 'user-1',
-    'x-user-role': localStorage.getItem('x-user-role') || 'user',
-  };
-
-  const twoFaToken = localStorage.getItem('x-2fa-token');
-  if (twoFaToken) authHeaders['x-2fa-token'] = twoFaToken;
 
   const response = await fetch('/graphql', {
     method: 'POST',
-    headers: authHeaders,
+    headers: getAuthHeaders(),
     body: JSON.stringify({ query, variables }),
   });
 
