@@ -1,4 +1,5 @@
 import { useAuthStore } from "@/entities/session/model/useAuthStore";
+import * as OTPAuth from 'otpauth';
 
 export class ApiHttpError extends Error {
   readonly status: number;
@@ -13,7 +14,7 @@ export class ApiHttpError extends Error {
 }
 
 function getAuthHeaders(): Record<string, string> {
-  const { jwtToken, userId, role, is2FAEnabled, twoFactorToken } =
+  const { userId, role, is2FAEnabled, twoFactorToken, totpSecret } =
     useAuthStore.getState();
 
   const headers: Record<string, string> = {
@@ -22,11 +23,15 @@ function getAuthHeaders(): Record<string, string> {
     'x-user-role': role || 'user',
   };
 
-  if (jwtToken) {
-    headers['Authorization'] = `Bearer ${jwtToken}`;
-  }
-
-  if (is2FAEnabled && twoFactorToken) {
+  if (is2FAEnabled && totpSecret) {
+    const totp = new OTPAuth.TOTP({
+      algorithm: 'SHA1',
+      digits: 6,
+      period: 30,
+      secret: OTPAuth.Secret.fromBase32(totpSecret),
+    });
+    headers['x-2fa-token'] = totp.generate();
+  } else if (twoFactorToken) {
     headers['x-2fa-token'] = twoFactorToken;
   }
 

@@ -1,14 +1,16 @@
-import { Loader2, CheckCircle2, Circle, Clock } from 'lucide-react';
+import { Loader2, CheckCircle2, Circle, Clock, Eye } from 'lucide-react';
 import { CreateTaskForm } from '@/features/task-create/ui/CreateTaskForm';
 import { useFilteredTasks } from '@/features/task-filter/model/useFilteredTasks';
-import { AuthBar } from '@/features/auth-switcher/ui/AuthBar';
 import { TaskFilterBar } from '@/features/task-filter/ui/TaskFilterBar';
+import { Link } from '@tanstack/react-router';
+import { useAuthStore } from '@/entities/session/model/useAuthStore';
 
 export function TaskBoard() {
+  const userId = useAuthStore((s) => s.userId);
 const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="space-y-6">
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -19,11 +21,10 @@ const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
           </p>
         </div>
         <span className="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs text-slate-600">
-          user: {localStorage.getItem('x-user-id') || 'user-1'}
+          user: {userId}
         </span>
       </header>
 
-      <AuthBar />
       <CreateTaskForm />
       <TaskFilterBar />
 
@@ -61,7 +62,17 @@ const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
                     <Circle className="mt-0.5 h-5 w-5 text-slate-400 shrink-0" />
                   )}
                   <div>
-                    <h3 className="font-medium text-slate-900">{task.title}</h3>
+                    {isOptimistic ? (
+                      <h3 className="font-medium text-slate-900">{task.title}</h3>
+                    ) : (
+                      <Link
+                        to="/tasks/$taskId"
+                        params={{ taskId: task.id }}
+                        className="font-medium text-slate-900 transition hover:text-brand-600"
+                      >
+                        {task.title}
+                      </Link>
+                    )}
                     {task.description && (
                       <p className="mt-0.5 text-sm text-slate-600">
                         {task.description}
@@ -82,9 +93,19 @@ const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
                       Сохранение...
                     </span>
                   ) : (
-                    <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-medium text-slate-600">
-                      v{task.version}
-                    </span>
+                    <>
+                      <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-medium text-slate-600">
+                        v{task.version}
+                      </span>
+                      <Link
+                        to="/tasks/$taskId"
+                        params={{ taskId: task.id }}
+                        title="Детали задачи и Event Store Replay"
+                        className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                      </Link>
+                    </>
                   )}
                 </div>
               </li>

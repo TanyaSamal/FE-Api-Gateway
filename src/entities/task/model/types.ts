@@ -19,3 +19,12 @@ export interface CreateTaskDto {
   description?: string;
   metadata?: Record<string, unknown>;
 }
+
+export interface UserTaskStats {
+  authorId: string;
+  completedCount: number;
+  overdueCount: number;
+  activeCount: number;
+  totalCount: number;
+  refreshedAt: string;
+}

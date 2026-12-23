@@ -1,11 +1,7 @@
+import { RouterProvider } from '@tanstack/react-router';
 import './App.css'
-import { TaskBoard } from './widgets/task-board/ui/TaskBoard'
+import { router } from '@/app/router';
 
 export default function App() {
-
-  return (
-    <main className="min-h-screen">
-      <TaskBoard />
-    </main>
-  )
+  return <RouterProvider router={router} />;
 }

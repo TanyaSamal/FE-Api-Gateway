@@ -1,7 +1,8 @@
 import { apiRequest } from '@/shared/api/client';
+import * as OTPAuth from 'otpauth';
 
 export const authApi = {
-  generate2FA: async (): Promise<string> => {
+  generate2FA: async (): Promise<{ otpauthUrl: string, secret: string }> => {
     const res = await apiRequest<
       string | { otpauthPath?: string; otpauthUrl?: string; secret?: string }
     >('/auth/2fa/generate', {
@@ -13,7 +14,10 @@ export const authApi = {
         ? res
         : res.otpauthPath || res.otpauthUrl || '';
 
-    return otpauthUrl;
+    const parsedTotp = OTPAuth.URI.parse(otpauthUrl);
+    const secret = parsedTotp.secret.base32;
+
+    return { otpauthUrl, secret };
   },
 
   turnOn2FA: async (code: string): Promise<void> => {
