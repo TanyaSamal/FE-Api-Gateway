@@ -1,13 +1,14 @@
-import { Loader2, CheckCircle2, Circle, Clock, Eye } from 'lucide-react';
+import { Loader2, CheckCircle2, Circle, Clock, Eye, Wifi, WifiOff } from 'lucide-react';
 import { CreateTaskForm } from '@/features/task-create/ui/CreateTaskForm';
 import { useFilteredTasks } from '@/features/task-filter/model/useFilteredTasks';
 import { TaskFilterBar } from '@/features/task-filter/ui/TaskFilterBar';
 import { Link } from '@tanstack/react-router';
-import { useAuthStore } from '@/entities/session/model/useAuthStore';
+import { AiBreakdownWidget } from '@/features/ai-breakdown/ui/AiBreakdownWidget';
+import { useSocketStatus } from '@/app/providers/socketContext';
 
 export function TaskBoard() {
-  const userId = useAuthStore((s) => s.userId);
-const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
+  const { isConnected, lastEventMessage } = useSocketStatus();
+  const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
 
   return (
     <div className="space-y-6">
@@ -20,10 +21,35 @@ const { data: tasks = [], isLoading, isError, error } = useFilteredTasks();
             Подключено к NestJS API Gateway (:3001) • Optimistic UI
           </p>
         </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 font-mono text-xs text-slate-600">
-          user: {userId}
-        </span>
+
+        <div className="flex items-center gap-2">
+          {/* Индикатор WebSocket подключения */}
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-xs ${
+              isConnected
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : 'bg-slate-100 text-slate-500'
+            }`}
+          >
+            {isConnected ? (
+              <Wifi className="h-3 w-3 text-emerald-600" />
+            ) : (
+              <WifiOff className="h-3 w-3 text-slate-400" />
+            )}
+            {isConnected ? 'WS Live' : 'WS Offline'}
+          </span>
+
+        </div>
       </header>
+
+      <AiBreakdownWidget />
+
+      {/* Уведомление о входящем WebSocket-событии */}
+      {lastEventMessage && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-800">
+          ⚡ {lastEventMessage}
+        </div>
+      )}
 
       <CreateTaskForm />
       <TaskFilterBar />

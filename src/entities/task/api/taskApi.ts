@@ -86,4 +86,21 @@ export const taskApi = {
     );
     return unwrap(res);
   },
+
+  aiBreakdown: async (goal: string): Promise<Task[]> => {
+    const res = await apiRequest<Task[] | { tasks?: Task[]; data?: Task[] }>(
+      '/tasks/ai-breakdown',
+      {
+        method: 'POST',
+        body: JSON.stringify({ goal }),
+      },
+    );
+
+    if (Array.isArray(res)) return res;
+    if (res && typeof res === 'object') {
+      if ('tasks' in res && Array.isArray(res.tasks)) return res.tasks;
+      if ('data' in res && Array.isArray(res.data)) return res.data;
+    }
+    return [];
+  },
 };
