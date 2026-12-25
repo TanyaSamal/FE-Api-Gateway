@@ -1,10 +1,11 @@
-import { Loader2, CheckCircle2, Circle, Clock, Eye, Wifi, WifiOff } from 'lucide-react';
+import { Loader2, Clock, Eye, Wifi, WifiOff } from 'lucide-react';
 import { CreateTaskForm } from '@/features/task-create/ui/CreateTaskForm';
 import { useFilteredTasks } from '@/features/task-filter/model/useFilteredTasks';
 import { TaskFilterBar } from '@/features/task-filter/ui/TaskFilterBar';
 import { Link } from '@tanstack/react-router';
 import { AiBreakdownWidget } from '@/features/ai-breakdown/ui/AiBreakdownWidget';
 import { useSocketStatus } from '@/app/providers/socketContext';
+import { TaskCard } from '@/entities/task/ui';
 
 export function TaskBoard() {
   const { isConnected, lastEventMessage } = useSocketStatus();
@@ -73,67 +74,69 @@ export function TaskBoard() {
             const isOptimistic = task.id.startsWith('optimistic-');
 
             return (
-              <li
-                key={task.id}
-                className={`flex items-start justify-between rounded-xl border p-4 transition-all ${
-                  isOptimistic
-                    ? 'border-brand-500/40 bg-brand-50/40 opacity-85'
-                    : 'border-surface-border bg-surface-card shadow-2xs'
-                }`}
-              >
-                <div className="flex items-start gap-3">
-                  {task.status === 'COMPLETED' ? (
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600 shrink-0" />
-                  ) : (
-                    <Circle className="mt-0.5 h-5 w-5 text-slate-400 shrink-0" />
-                  )}
-                  <div>
-                    {isOptimistic ? (
-                      <h3 className="font-medium text-slate-900">{task.title}</h3>
-                    ) : (
-                      <Link
-                        to="/tasks/$taskId"
-                        params={{ taskId: task.id }}
-                        className="font-medium text-slate-900 transition hover:text-brand-600"
-                      >
-                        {task.title}
-                      </Link>
-                    )}
-                    {task.description && (
-                      <p className="mt-0.5 text-sm text-slate-600">
-                        {task.description}
-                      </p>
-                    )}
-                    <div className="mt-2 flex items-center gap-2 text-xs text-slate-400">
-                      <span className="font-mono">author: {task.authorId}</span>
-                      <span>•</span>
-                      <span>{task.status}</span>
-                    </div>
-                  </div>
-                </div>
+              <li key={task.id}>
+                <TaskCard
+                  task={task}
+                  className={
+                    isOptimistic
+                      ? 'border-brand-500/40 bg-brand-50/40 opacity-85'
+                      : 'border-surface-border bg-surface-card shadow-2xs'
+                  }
+                >
+                  <TaskCard.Header
+                    showVersion={!isOptimistic}
+                    titleSlot={
+                      isOptimistic ? (
+                        task.title
+                      ) : (
+                        <Link
+                          to="/tasks/$taskId"
+                          params={{ taskId: task.id }}
+                          className="transition hover:text-brand-600"
+                        >
+                          {task.title}
+                        </Link>
+                      )
+                    }
+                    rightSlot={
+                      isOptimistic ? (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700">
+                          <Clock className="h-3 w-3 animate-pulse" />
+                          Сохранение...
+                        </span>
+                      ) : (
+                        <Link
+                          to="/tasks/$taskId"
+                          params={{ taskId: task.id }}
+                          title="Детали задачи и Event Store Replay"
+                          className="inline-flex rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </Link>
+                      )
+                    }
+                  />
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {isOptimistic ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-brand-50 px-2 py-1 text-xs font-medium text-brand-700">
-                      <Clock className="h-3 w-3 animate-pulse" />
-                      Сохранение...
-                    </span>
-                  ) : (
-                    <>
-                      <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-medium text-slate-600">
-                        v{task.version}
+                  <TaskCard.Description clampLines={2} />
+
+                  <TaskCard.Tags showMetadataEntries={true} />
+
+                  {!isOptimistic && (
+                    <TaskCard.Footer>
+                      <span className="font-mono text-xs text-slate-400">
+                        {task.status}
                       </span>
+
                       <Link
                         to="/tasks/$taskId"
                         params={{ taskId: task.id }}
-                        title="Детали задачи и Event Store Replay"
-                        className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="text-xs font-medium text-brand-600 transition hover:text-brand-700"
                       >
-                        <Eye className="h-3.5 w-3.5" />
+                        Детали и Event Store →
                       </Link>
-                    </>
+                    </TaskCard.Footer>
                   )}
-                </div>
+                </TaskCard>
               </li>
             );
           })}
